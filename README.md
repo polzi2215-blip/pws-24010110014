@@ -1,144 +1,96 @@
-# REST API Wilayah - City dan District
+## 12. Tugas 3 – Autentikasi JWT dan Hak Akses
 
-REST API untuk pengelolaan data wilayah Indonesia menggunakan Laravel. Proyek ini mencakup pengelolaan Province, City, dan District dengan relasi antarwilayah.
+Tugas 3 menerapkan autentikasi menggunakan JSON Web Token (JWT) dan pembatasan hak akses berdasarkan tiga peran pengguna, yaitu admin, operator, dan user.
 
-## 1. Identitas Mahasiswa
+### 12.1 Akun Pengujian
 
-- **Nama:** M. SAIFUL AZIZI
-- **NIM:** 24010110014
-- **Nomor Provinsi:** 15
-- **Provinsi:** Jawa Timur
+| Email | Password | Role |
+|---|---|---|
+| admin@example.com | admin123 | Admin |
+| operator@example.com | operator123 | Operator |
+| user@example.com | user123 | User |
 
-## 2. Perhitungan Nomor Provinsi
+### 12.2 Hak Akses Pengguna
 
-Dua digit terakhir NIM = 14.
+| Endpoint | Tanpa Token | User | Operator | Admin |
+|---|---|---|---|---|
+| GET Province, City, District | 401 | 200 | 200 | 200 |
+| POST, PUT, PATCH, DELETE Province | 401 | 403 | 403 | Diizinkan |
+| POST, PUT, PATCH, DELETE City dan District | 401 | 403 | Diizinkan | Diizinkan |
+| POST Restore City dan District | 401 | 403 | 403 | Diizinkan |
 
-Rumus:
+### 12.3 Gate dan Middleware
 
-`(14 mod 38) + 1 = 15`
-
-Berdasarkan hasil perhitungan, nomor provinsi adalah 15, yaitu Jawa Timur.
-
-## 3. Teknologi yang Digunakan
-
-- Laravel
-- PHP
-- MySQL
-- REST API
-- Postman
-- Git dan GitHub
-
-## 4. Daftar Endpoint API
-
-### Province
-
-| Method | Endpoint |
+| Gate | Hak Akses |
 |---|---|
-| GET | `/api/provinces` |
-| POST | `/api/provinces` |
-| GET | `/api/provinces/{province}` |
-| PUT/PATCH | `/api/provinces/{province}` |
-| DELETE | `/api/provinces/{province}` |
+| manage-provinces | Admin |
+| manage-regions | Admin dan Operator |
+| restore-regions | Admin |
 
-### City
+Semua endpoint City dan District dilindungi menggunakan middleware `auth:api`.
 
-| Method | Endpoint |
+### 12.4 Endpoint Restore
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| POST | `/api/cities/{id}/restore` | Memulihkan City |
+| POST | `/api/districts/{id}/restore` | Memulihkan District |
+
+Endpoint restore hanya dapat digunakan oleh Admin.
+
+### 12.5 Respons Restore Berhasil (200)
+
+Contoh respons pemulihan City:
+
+```json
+{
+    "data": {
+        "id": 6,
+        "province_id": 1,
+        "code": "99.99",
+        "name": "Kota Uji"
+    }
+}
+```
+
+### 12.6 Respons Restore Ditolak (409)
+
+Jika Province induk sudah dihapus:
+
+```json
+{
+    "message": "Province is deleted."
+}
+```
+
+Jika City induk sudah dihapus:
+
+```json
+{
+    "message": "City is deleted."
+}
+```
+
+### 12.7 Pengujian Hak Akses
+
+Pengujian dilakukan menggunakan Postman dengan hasil berikut:
+
+| Pengujian | Hasil |
 |---|---|
-| GET | `/api/cities` |
-| GET | `/api/provinces/{province}/cities` |
-| GET | `/api/cities/{city}` |
-| POST | `/api/cities` |
-| PUT/PATCH | `/api/cities/{city}` |
-| DELETE | `/api/cities/{city}` |
+| User membaca City | 200 OK |
+| User menambah City | 403 Forbidden |
+| Operator menambah City | 201 Created |
+| Operator menghapus City | 204 No Content |
+| Operator menambah Province | 403 Forbidden |
+| Operator mengubah Province | 403 Forbidden |
+| Operator melakukan restore | 403 Forbidden |
+| Admin menambah Province | 201 Created |
+| Admin mengubah Province | 200 OK |
+| Admin menambah City | 201 Created |
+| Admin menambah District | 201 Created |
+| Restore District ketika City terhapus | 409 Conflict |
+| Restore City ketika Province terhapus | 409 Conflict |
 
-### District
+### 12.8 Kesimpulan
 
-| Method | Endpoint |
-|---|---|
-| GET | `/api/districts` |
-| GET | `/api/cities/{city}/districts` |
-| GET | `/api/districts/{district}` |
-| POST | `/api/districts` |
-| PUT/PATCH | `/api/districts/{district}` |
-| DELETE | `/api/districts/{district}` |
-
-## 5. Fitur Sistem
-
-- CRUD Province, City, dan District.
-- Validasi input menggunakan Form Request.
-- Pagination sebanyak 10 data.
-- Relasi Province memiliki banyak City.
-- Relasi City memiliki banyak District.
-- Menampilkan data relasi menggunakan API Resource.
-- Soft Delete untuk penghapusan data.
-- Mencegah penghapusan Province yang masih memiliki City.
-- Mencegah penghapusan City yang masih memiliki District.
-- Validasi kode wilayah agar tidak duplikat.
-
-## 6. Struktur Database
-
-### Tabel provinces
-Menyimpan informasi provinsi.
-
-### Tabel cities
-Menyimpan informasi kota atau kabupaten dan memiliki relasi ke tabel provinces melalui `province_id`.
-
-### Tabel districts
-Menyimpan informasi kecamatan dan memiliki relasi ke tabel cities melalui `city_id`.
-
-Relasi database:
-
-`Province → City → District`
-
-## 7. Validasi dan HTTP Response
-
-| Status HTTP | Keterangan |
-|---|---|
-| 200 | Request berhasil |
-| 201 | Data berhasil dibuat |
-| 204 | Data berhasil dihapus |
-| 404 | Data tidak ditemukan |
-| 409 | Data tidak dapat dihapus karena masih memiliki data anak |
-| 422 | Validasi input gagal |
-
-## 8. Pengujian API
-
-Pengujian endpoint dilakukan menggunakan Postman.
-
-Pengujian meliputi:
-
-- Menampilkan seluruh data.
-- Menampilkan detail data berdasarkan ID.
-- Menambahkan data baru.
-- Menguji kode yang duplikat.
-- Menguji ID relasi yang tidak valid.
-- Memperbarui data menggunakan PUT dan PATCH.
-- Menghapus data menggunakan Soft Delete.
-- Menguji pencegahan penghapusan data induk yang masih memiliki data anak.
-
-## 9. Cara Menjalankan Project
-
-1. Jalankan MySQL melalui XAMPP.
-2. Jalankan `composer install`.
-3. Salin `.env.example` menjadi `.env`.
-4. Sesuaikan konfigurasi database pada `.env`.
-5. Jalankan `php artisan key:generate`.
-6. Jalankan `php artisan migrate --seed`.
-7. Jalankan `php artisan serve`.
-
-API dapat diakses melalui:
-
-`http://127.0.0.1:8000/api`
-
-## 10. Repository GitHub
-
-Repository project:
-
-https://github.com/polzi2215-blip/pws-24010110014
-
-## 11. Catatan
-
-- File `.env` tidak disertakan dalam repository.
-- Folder `vendor` tidak disertakan dalam repository.
-- Folder `node_modules` tidak disertakan dalam repository.
-- Gunakan `.env.example` sebagai panduan konfigurasi database.
+Sistem REST API Wilayah telah menerapkan autentikasi JWT dan otorisasi berdasarkan peran pengguna. Admin memiliki akses penuh, Operator dapat mengelola City dan District, sedangkan User hanya dapat membaca data. Fitur restore hanya tersedia untuk Admin dan memeriksa kondisi data induk sebelum pemulihan dilakukan.

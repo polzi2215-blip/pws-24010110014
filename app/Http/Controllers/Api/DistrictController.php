@@ -66,4 +66,24 @@ class DistrictController extends Controller
 
         return response()->noContent();
     }
+
+    // Memulihkan kecamatan yang terhapus
+    public function restore(int $id)
+    {
+        $district = District::onlyTrashed()->findOrFail($id);
+
+        $city = City::withTrashed()->find($district->city_id);
+
+        abort_if(
+            !$city || $city->trashed(),
+            409,
+            'City is deleted.'
+        );
+
+        $district->restore();
+
+        return new DistrictResource(
+            $district->load('city')
+        );
+    }
 }
