@@ -55,12 +55,21 @@ return [
             'replace_placeholders' => true,
         ],
 
-        // Channel khusus API sesuai Modul Pertemuan 12
+        // Channel API Modul Pertemuan 12
         'api' => [
             'driver' => 'daily',
             'path' => storage_path('logs/api.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_API_DAYS', 30),
+            'formatter' => Monolog\Formatter\JsonFormatter::class,
+        ],
+
+        // Channel Audit Log Tugas 4
+        'audit' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/audit.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'max_files' => env('LOG_AUDIT_DAYS', 90),
             'formatter' => Monolog\Formatter\JsonFormatter::class,
         ],
 

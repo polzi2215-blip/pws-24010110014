@@ -6,10 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProvinceRequest;
 use App\Http\Resources\ProvinceResource;
 use App\Models\Province;
+use Dedoc\Scramble\Attributes\QueryParameter;
 
 class ProvinceController extends Controller
 {
-    // Menampilkan semua data provinsi
+    /**
+     * Daftar Province
+     *
+     * Mengembalikan seluruh data provinsi dengan pagination
+     * sebanyak 10 data per halaman dan diurutkan berdasarkan ID.
+     */
+    #[QueryParameter(
+        'page',
+        description: 'Nomor halaman',
+        type: 'int',
+        default: 1
+    )]
     public function index()
     {
         return ProvinceResource::collection(
@@ -17,7 +29,12 @@ class ProvinceController extends Controller
         );
     }
 
-    // Menambahkan data provinsi
+    /**
+     * Tambah Province
+     *
+     * Menambahkan data provinsi baru berdasarkan validasi ProvinceRequest.
+     * Mengembalikan status HTTP 201 jika berhasil.
+     */
     public function store(ProvinceRequest $request)
     {
         $province = Province::create($request->validated());
@@ -27,13 +44,22 @@ class ProvinceController extends Controller
             ->setStatusCode(201);
     }
 
-    // Menampilkan satu data provinsi
+    /**
+     * Detail Province
+     *
+     * Mengembalikan detail satu provinsi berdasarkan ID.
+     */
     public function show(Province $province)
     {
         return new ProvinceResource($province);
     }
 
-    // Mengubah data provinsi
+    /**
+     * Ubah Province
+     *
+     * Memperbarui data provinsi berdasarkan ID
+     * menggunakan data yang telah divalidasi.
+     */
     public function update(ProvinceRequest $request, Province $province)
     {
         $province->update($request->validated());
@@ -41,7 +67,12 @@ class ProvinceController extends Controller
         return new ProvinceResource($province);
     }
 
-    // Menghapus data provinsi
+    /**
+     * Hapus Province
+     *
+     * Menghapus data provinsi apabila tidak memiliki data kota.
+     * Mengembalikan HTTP 409 jika provinsi masih memiliki kota.
+     */
     public function destroy(Province $province)
     {
         abort_if(

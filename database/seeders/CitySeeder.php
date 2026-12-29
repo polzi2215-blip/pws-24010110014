@@ -3,11 +3,14 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Province;
 use App\Models\City;
 
 class CitySeeder extends Seeder
 {
+    use WithoutModelEvents;
+
     public function run(): void
     {
         $province = Province::where('code', 'JATIM')->firstOrFail();

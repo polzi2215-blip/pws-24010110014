@@ -3,11 +3,14 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\City;
 use App\Models\District;
 
 class DistrictSeeder extends Seeder
 {
+    use WithoutModelEvents;
+
     public function run(): void
     {
         $districts = [

@@ -7,10 +7,18 @@ use App\Http\Requests\CityRequest;
 use App\Http\Resources\CityResource;
 use App\Models\City;
 use App\Models\Province;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Dedoc\Scramble\Attributes\Response;
 
 class CityController extends Controller
 {
-    // Menampilkan semua data kota
+    /**
+     * Daftar City
+     *
+     * Menampilkan seluruh data kota beserta relasi province.
+     * Data diurutkan berdasarkan kode kota dan menggunakan pagination.
+     */
+    #[QueryParameter('page', description: 'Nomor halaman', type: 'int', default: 1)]
     public function index()
     {
         return CityResource::collection(
@@ -20,7 +28,12 @@ class CityController extends Controller
         );
     }
 
-    // Menampilkan kota berdasarkan provinsi
+    /**
+     * Daftar City berdasarkan Province
+     *
+     * Menampilkan seluruh kota berdasarkan provinsi tertentu.
+     */
+    #[QueryParameter('page', description: 'Nomor halaman', type: 'int', default: 1)]
     public function byProvince(Province $province)
     {
         return CityResource::collection(
@@ -31,7 +44,11 @@ class CityController extends Controller
         );
     }
 
-    // Menampilkan satu data kota
+    /**
+     * Detail City
+     *
+     * Menampilkan detail kota beserta informasi provinsinya.
+     */
     public function show(City $city)
     {
         return new CityResource(
@@ -39,7 +56,12 @@ class CityController extends Controller
         );
     }
 
-    // Menambahkan data kota
+    /**
+     * Tambah City
+     *
+     * Menambahkan data kota baru berdasarkan validasi CityRequest.
+     * Mengembalikan HTTP 201 jika berhasil.
+     */
     public function store(CityRequest $request)
     {
         $city = City::create($request->validated());
@@ -49,7 +71,11 @@ class CityController extends Controller
             ->setStatusCode(201);
     }
 
-    // Mengubah data kota
+    /**
+     * Ubah City
+     *
+     * Memperbarui informasi kota berdasarkan ID.
+     */
     public function update(CityRequest $request, City $city)
     {
         $city->update($request->validated());
@@ -59,7 +85,13 @@ class CityController extends Controller
         );
     }
 
-    // Menghapus data kota
+    /**
+     * Hapus City
+     *
+     * Menghapus data kota jika tidak memiliki data district.
+     * Mengembalikan HTTP 409 jika masih memiliki district.
+     */
+    #[Response(409, 'City still has districts.')]
     public function destroy(City $city)
     {
         abort_if(
@@ -73,7 +105,15 @@ class CityController extends Controller
         return response()->noContent();
     }
 
-    // Memulihkan data kota yang terhapus
+    /**
+     * Pulihkan City
+     *
+     * Memulihkan data kota yang sebelumnya dihapus.
+     * Mengembalikan 404 jika kota tidak ditemukan.
+     * Mengembalikan 409 jika provinsi induknya sudah dihapus.
+     */
+    #[Response(404, 'City not found.')]
+    #[Response(409, 'Province is deleted.')]
     public function restore(int $id)
     {
         $city = City::onlyTrashed()->findOrFail($id);
