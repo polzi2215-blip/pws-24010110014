@@ -143,3 +143,45 @@ Pembagian hak akses terdiri dari:
 Fitur restore dilengkapi pemeriksaan data induk untuk mencegah pemulihan data yang memiliki relasi dengan data induk yang sudah dihapus.
 
 Dengan implementasi ini, keamanan API dan pembatasan hak akses berdasarkan peran pengguna telah diterapkan sesuai kebutuhan Tugas 3.
+## 13. Tugas 4 – Audit Log, Dokumentasi, dan Pengujian Otomatis API Wilayah
+
+Tugas 4 mengembangkan REST API Wilayah dengan menambahkan fitur Audit Log, dokumentasi API menggunakan Laravel Scramble, serta pengujian otomatis.
+
+### 13.1 Audit Log
+
+Audit Log digunakan untuk mencatat aktivitas perubahan data pada Province, City, dan District.
+
+Aktivitas yang dicatat:
+- `created`: Data baru dibuat.
+- `updated`: Data diperbarui.
+- `deleted`: Data dihapus.
+- `restored`: Data dipulihkan.
+
+Audit Log menggunakan channel `audit` dengan driver daily dan format JSON.
+
+Lokasi penyimpanan: `storage/logs/audit.log`
+
+### 13.2 Struktur Informasi Audit Log
+
+| Field | Keterangan |
+|---|---|
+| message | Jenis aktivitas dan nama entitas |
+| user_id | ID pengguna yang melakukan aktivitas |
+| id | ID data yang mengalami perubahan |
+| changes | Nilai lama dan nilai baru |
+
+Contoh Audit Log:
+
+```json
+{
+    "message": "city.updated",
+    "context": {
+        "user_id": null,
+        "id": 1,
+        "changes": {
+            "name": {
+                "old": "Mataram",
+                "new": "Kota Mataram"
+            }
+        }
+    }
